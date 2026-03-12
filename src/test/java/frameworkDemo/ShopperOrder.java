@@ -4,6 +4,9 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.is;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 import org.testng.annotations.Test;
 
 import frameworkPojo.AddressPojo;
@@ -69,9 +72,9 @@ public class ShopperOrder extends BaseClass{
 	}
 	
 	@Test(dependsOnMethods = "placeOrder")
-	public void generateInvoice()
+	public void generateInvoice() throws IOException
 	{
-		given()
+		byte[] pdf=given()
 		.contentType("application/json")
 		.auth().oauth2(jwtToken)
 		.relaxedHTTPSValidation()
@@ -81,7 +84,13 @@ public class ShopperOrder extends BaseClass{
 		.get("/shoppers/{shopperId}/orders/{orderId}/invoice")
 	.then()
 		.assertThat().statusCode(200)
-		.log().all();
+		.log().all()
+		.extract()
+		.asByteArray();
+		
+		FileOutputStream fos = new FileOutputStream("src/test/resources/invoice.pdf");
+	    fos.write(pdf);
+	    fos.close();
 		
 		
 	}
