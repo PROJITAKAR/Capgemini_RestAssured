@@ -30,6 +30,9 @@ public class ShopperProfile extends BaseClass{
 		.log().all()
 		.extract().response();
 		map= res.path("data");
+		System.out.println("Status received => " + res.getStatusLine()); //HTTP/1.1 200
+		System.out.println("Response Body is =>  " + res.asString());
+
 	}
 	
 	@Test
